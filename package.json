@@ -1,0 +1,20 @@
+{
+  "name": "taoforge-lab",
+  "version": "1.0.0",
+  "description": "Bittensor Subnet Yuma Consensus Simulator, Stress-Test Harness & Emission Forecaster",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/yuma.test.mjs",
+    "check": "node --check src/yuma-engine.mjs && node --check docs/yuma-engine.mjs && node --check docs/app.js && node --check tests/yuma.test.mjs",
+    "verify:py": "python3 -m unittest discover -s python -v"
+  },
+  "keywords": [
+    "bittensor",
+    "yuma-consensus",
+    "subnet",
+    "simulation",
+    "emissions",
+    "security"
+  ],
+  "license": "MIT"
+}

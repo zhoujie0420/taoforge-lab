@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaoForge Lab — Bittensor Yuma Consensus Simulator &amp; Stress-Test Harness</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M12 6v14M7 10c0 4 5 4 5 10M17 10c0 4-5 4-5 10" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>
+            TaoForge Lab
+            <span class="brand-tag">Yuma Consensus Engine</span>
+          </h1>
+          <p class="brand-sub">Bittensor Subnet Stress-Test Harness, Weight-Copy Detector &amp; Emission Forecaster</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="health-pill" id="header-health-pill">
+          <span class="label">Health Index</span>
+          <span class="score" id="hdr-health-score">99.0</span>
+          <span class="band-badge band-HEALTHY" id="hdr-health-band">HEALTHY</span>
+        </div>
+        <button class="btn btn-primary" id="btn-export-md" type="button">Export Markdown</button>
+        <button class="btn" id="btn-export-json" type="button">Export JSON</button>
+      </div>
+    </header>
+
+    <section class="panel" aria-label="Simulation Controls">
+      <div class="panel-header">
+        <h2 class="panel-title"><span class="dot"></span> Stress-Test Scenarios &amp; Consensus Parameters</h2>
+        <div class="epoch-player">
+          <button class="btn" id="btn-play-epoch" type="button">▶ Play Epochs</button>
+          <span class="kpi-label" id="epoch-readout">Epoch 11 / 11</span>
+        </div>
+      </div>
+
+      <div class="preset-strip" id="preset-strip">
+        <button class="preset-btn active" data-preset="healthy" type="button">
+          <span class="p-name">healthy</span>
+          <span class="p-tag">Nominal organic consensus</span>
+        </button>
+        <button class="preset-btn" data-preset="weight_copy" type="button">
+          <span class="p-name">weight_copy</span>
+          <span class="p-tag">Cloned validator cabal</span>
+        </button>
+        <button class="preset-btn" data-preset="sybil_flood" type="button">
+          <span class="p-name">sybil_flood</span>
+          <span class="p-tag">Colluding Sybil miner flood</span>
+        </button>
+        <button class="preset-btn" data-preset="validator_dropout" type="button">
+          <span class="p-name">validator_dropout</span>
+          <span class="p-tag">Offline stake shock @ t=2</span>
+        </button>
+        <button class="preset-btn" data-preset="low_kappa" type="button">
+          <span class="p-name">low_kappa</span>
+          <span class="p-tag">Weak kappa=0.18 clipping</span>
+        </button>
+      </div>
+
+      <div class="preset-description" id="preset-description">
+        Independent validators with balanced stake distribution, organic miner quality tiers, and nominal kappa=0.50 clipping.
+      </div>
+
+      <div class="sliders-grid">
+        <div class="control-box">
+          <div class="control-top">
+            <label for="slider-kappa">Clipping κ (kappa)</label>
+            <span class="val" id="val-kappa">0.50</span>
+          </div>
+          <input id="slider-kappa" type="range" min="0.05" max="0.95" step="0.01" value="0.50" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-top">
+            <label for="slider-alpha">EMA Bond α (alpha)</label>
+            <span class="val" id="val-alpha">0.12</span>
+          </div>
+          <input id="slider-alpha" type="range" min="0.02" max="0.60" step="0.02" value="0.12" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-top">
+            <label for="slider-cabal">Cabal / Shock Stake</label>
+            <span class="val" id="val-cabal">0.00</span>
+          </div>
+          <input id="slider-cabal" type="range" min="0.00" max="0.85" step="0.01" value="0.00" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-top">
+            <label for="slider-epochs">Total Epochs</label>
+            <span class="val" id="val-epochs">12</span>
+          </div>
+          <input id="slider-epochs" type="range" min="4" max="36" step="1" value="12" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-top">
+            <label for="slider-epoch-scrub">Inspect Epoch t</label>
+            <span class="val" id="val-epoch-scrub">11</span>
+          </div>
+          <input id="slider-epoch-scrub" type="range" min="0" max="11" step="1" value="11" />
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Telemetry Metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Subnet Health</div>
+        <div class="kpi-value text-emerald" id="kpi-health">99.0</div>
+        <div class="kpi-sub" id="kpi-health-band">Band: HEALTHY</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sybil Resilience</div>
+        <div class="kpi-value text-teal" id="kpi-sybil">96.9</div>
+        <div class="kpi-sub" id="kpi-sybil-leak">Sybil emission: 0.0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Miner Gini</div>
+        <div class="kpi-value" id="kpi-gini">0.242</div>
+        <div class="kpi-sub" id="kpi-clipped">Clipped weight: 0.0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Validator HHI</div>
+        <div class="kpi-value" id="kpi-hhi">0.136</div>
+        <div class="kpi-sub" id="kpi-hhi-norm">Norm HHI: 0.013</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Max Cosine Sim</div>
+        <div class="kpi-value" id="kpi-cosine">0.9587</div>
+        <div class="kpi-sub" id="kpi-clones">Cloned pairs: 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Stake</div>
+        <div class="kpi-value text-teal" id="kpi-active-stake">100.0%</div>
+        <div class="kpi-sub" id="kpi-dropouts">Offline UIDs: 0</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="dot"></span> Metagraph Weight &amp; EMA Bond Flow</h2>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background:#14b8a6"></span> Honest Bond</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span> Copier / Outlier</span>
+            <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span> Sybil / Clipped</span>
+            <span class="legend-item"><span class="swatch" style="background:#64748b"></span> Offline</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="metagraph-canvas" class="metagraph-canvas"></canvas>
+          <div id="node-tooltip" class="node-tooltip"></div>
+        </div>
+      </div>
+
+      <div class="chart-stack">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title"><span class="dot"></span> Emission &amp; Dividend Distribution</h2>
+            <div class="tabs" id="bar-mode-tabs">
+              <button class="tab-btn active" data-barmode="miners" type="button">Miners (I_j &amp; C_j)</button>
+              <button class="tab-btn" data-barmode="validators" type="button">Validators (D_i vs S_i)</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="bars-canvas" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title"><span class="dot"></span> Multi-Epoch Telemetry Trajectory</h2>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background:#10b981"></span> Health</span>
+              <span class="legend-item"><span class="swatch" style="background:#14b8a6"></span> Sybil Res</span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span> Gini×100</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="trajectory-canvas" class="chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="dot"></span> Anomaly Alerts &amp; Attack Diagnostics</h2>
+          <span class="kpi-label" id="alert-count-badge">0 Alerts</span>
+        </div>
+        <div class="alerts-list" id="alerts-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="dot"></span> UID Drilldown Telemetry</h2>
+          <div class="tabs" id="table-tabs">
+            <button class="tab-btn active" data-table="miners" type="button">Miners</button>
+            <button class="tab-btn" data-table="validators" type="button">Validators</button>
+            <button class="tab-btn" data-table="clones" type="button">Clone Matrix</button>
+          </div>
+        </div>
+        <div class="table-scroll" id="drilldown-container"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="modal-title" style="font-family:var(--font-mono);font-size:0.86rem;">Audit Report Exported</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-copy-report" type="button">Copy</button>
+          <button class="btn" id="btn-close-modal" type="button">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre id="modal-report-content"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
