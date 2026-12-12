@@ -4,6 +4,15 @@
 
 Built for the **2026 Bittensor Global Hackathon (Track 2: Developer Tools & Infrastructure)** with **zero external dependencies** (pure Node.js 22 ESM, Python 3 stdlib, and self-contained HTML5/Canvas/CSS/JS for GitHub Pages).
 
+## Prototype & Pitch
+
+- **Live prototype:** [TaoForge Lab](https://zhoujie0420.github.io/taoforge-lab/)
+- **Demo video:** [Watch the walkthrough](https://youtu.be/29GMKqAB1nQ)
+- **Track:** Developer Tools & Infrastructure — a local-first test bench for subnet teams to inspect Yuma-style emissions and probe consensus behavior under weight copying, Sybil pressure, validator outages, and weak `kappa` settings.
+- **Short pitch:** Subnet builders need a fast way to see how validator weights and adversarial behavior change miner emissions before they deploy incentive changes. TaoForge Lab gives them a deterministic, browser-based simulator plus a CLI they can run in CI. The first users are subnet developers, validators, and researchers; they can use it free to validate scenarios and export audit reports. Adoption starts with open-source examples and Bittensor developer communities, followed by integrations that import real metagraph snapshots and run repeatable checks in deployment pipelines.
+- **Build disclosure:** This repository was created during the hackathon build period, beginning 9 December 2026. Development is disclosed in the repository commit history.
+- **Scope:** The current prototype is a deterministic simulator. It does not connect to a live Bittensor chain or submit on-chain weight updates.
+
 ---
 
 ## Key Capabilities
